@@ -43,7 +43,7 @@ type options struct {
 	allowNondistributableArtifacts bool
 	progress                       *progress
 	retryBackoff                   Backoff
-	retryPredicate                 retry.Predicate
+	retryPredicate                 Predicate
 	retryStatusCodes               []int
 
 	// Only these options can overwrite Reuse()d options.
@@ -61,10 +61,13 @@ var defaultPlatform = v1.Platform{
 	OS:           "linux",
 }
 
-// Backoff is an alias of retry.Backoff to expose this configuration option to consumers of this lib
-type Backoff = retry.Backoff
+// Aliases to expose this configuration options to consumers of this lib
+type (
+	Backoff   = retry.Backoff
+	Predicate = retry.Predicate
+)
 
-var defaultRetryPredicate retry.Predicate = func(err error) bool {
+var defaultRetryPredicate Predicate = func(err error) bool {
 	// Various failure modes here, as we're often reading from and writing to
 	// the network.
 	if retry.IsTemporary(err) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, io.EOF) || errors.Is(err, syscall.EPIPE) || errors.Is(err, syscall.ECONNRESET) || errors.Is(err, net.ErrClosed) {
@@ -305,7 +308,7 @@ func WithRetryBackoff(backoff Backoff) Option {
 }
 
 // WithRetryPredicate sets the predicate for retry HTTP operations.
-func WithRetryPredicate(predicate retry.Predicate) Option {
+func WithRetryPredicate(predicate Predicate) Option {
 	return func(o *options) error {
 		o.retryPredicate = predicate
 		return nil

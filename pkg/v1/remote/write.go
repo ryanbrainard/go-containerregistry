@@ -58,7 +58,7 @@ type writer struct {
 
 	progress  *progress
 	backoff   Backoff
-	predicate retry.Predicate
+	predicate Predicate
 
 	scopeLock sync.Mutex
 	// Keep track of scopes that we have already requested.
